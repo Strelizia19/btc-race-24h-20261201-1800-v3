@@ -84,6 +84,10 @@ async function main(): Promise<void> {
     trackFill(batch);
 
     const close = BigInt(bar.c);
+    // A corrupt bar with a non-positive close must not feed the dip test:
+    // it would read as "dipped" against any positive peak and trigger a
+    // spurious all-in buy. Skip it entirely instead.
+    if (close <= 0n) return [];
     pushHigh(BigInt(bar.h));
 
     const held = state.positions.get(SYMBOL);
